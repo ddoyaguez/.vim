@@ -44,6 +44,8 @@ Plug 'preservim/nerdtree'
 Plug 'tmsvg/pear-tree'
 Plug 'preservim/tagbar'
 Plug 'kkvh/vim-docker-tools'
+Plug 'chrisbra/csv.vim'
+Plug 'ddoyaguez/vim-php-echoify'
 
 call plug#end()
 
@@ -98,4 +100,12 @@ autocmd VimEnter * let g:dockertools_docker_cmd = 'podman'
 " Forzar actualización de airline
 autocmd VimEnter * call airline#load_theme() | call airline#update_statusline()
 
+" Configuracion de Vaide
+let g:vaide_aider_cmd_before = 'source /home/david/VENVS/aider/bin/activate'
+let g:vaide_aider_cmd_params = '--model=deepseek/deepseek'
 
+" Configuracion del portapapeles
+set clipboard=unnamedplus
+
+" Generar numeros aleatorios
+nnoremap <leader>u :r!base64 /dev/urandom \| head -c 10<CR>
