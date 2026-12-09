@@ -4,6 +4,10 @@ let mapleader = " "
 " Que quede más histórico de comandos
 set history=1000
 
+" Reducir lag de la tecla escape
+set timeoutlen=500
+set ttimeoutlen=10
+
 " Mejorar el color de fondo del terminal
 let &t_ut=''
 
@@ -44,7 +48,7 @@ Plug 'preservim/nerdtree'
 Plug 'tmsvg/pear-tree'
 Plug 'preservim/tagbar'
 Plug 'kkvh/vim-docker-tools'
-Plug 'chrisbra/csv.vim'
+"Plug 'chrisbra/csv.vim'
 Plug 'ddoyaguez/vim-php-echoify'
 
 call plug#end()
@@ -95,17 +99,28 @@ let g:airline_statusline_ontop = 0
 let g:airline_skip_empty_sections = 1
 
 " Docker tools
-autocmd VimEnter * let g:dockertools_docker_cmd = 'podman'
+if has('unix') && filereadable('/proc/sys/kernel/osrelease') && (readfile('/proc/sys/kernel/osrelease')[0] =~? 'microsoft\|wsl')
+    autocmd VimEnter * let g:dockertools_docker_cmd = 'docker'
+else
+    autocmd VimEnter * let g:dockertools_docker_cmd = 'podman'
+endif
 
 " Forzar actualización de airline
 autocmd VimEnter * call airline#load_theme() | call airline#update_statusline()
 
-" Configuracion de Vaide
-let g:vaide_aider_cmd_before = 'source /home/david/VENVS/aider/bin/activate'
-let g:vaide_aider_cmd_params = '--model=deepseek/deepseek'
-
-" Configuracion del portapapeles
-set clipboard=unnamedplus
-
 " Generar numeros aleatorios
 nnoremap <leader>u :r!base64 /dev/urandom \| head -c 10<CR>
+
+" Configuracion del portapapeles
+" Forzar a Vim a usar el registro + por defecto
+set clipboard=unnamedplus
+
+" Solo WSL: Detectar cuando copias algo en Vim y enviarlo automáticamente a Windows
+if has('unix') && filereadable('/proc/sys/kernel/osrelease') && (readfile('/proc/sys/kernel/osrelease')[0] =~? 'microsoft\|wsl')
+    if executable('win32yank.exe')
+        augroup WSLClipboard
+            autocmd!
+            autocmd TextYankPost * if v:event.regname == '+' || v:event.regname == '' | call system('win32yank.exe -i --crlf', v:event.regcontents) | endif
+        augroup END
+    endif
+endif
